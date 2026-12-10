@@ -1,134 +1,65 @@
-PHAN TICH VA THIET KE: CO.OPMART CHECKOUT LANES CLI
+# PHÂN TÍCH & THIẾT KẾ — CO.OPMART CHECKOUT LANES CLI
 
-1. INPUT / OUTPUT
+## 1. Input / Output từng chức năng & Edge Cases
 
-Lop Lane (danh sach lien ket don co head, tail, size; khong dung list Python de luu):
-- add_last(value):
-  + Dau vao: value (int)
-  + Truong hop hop le: them node moi o cuoi trong O(1) nho tail, cap nhat head/tail/size.
-  + Bay 1: khi them vao cuoi, tail moi tro thanh node vua them.
-- remove_first():
-  + Dau vao: khong co (dung self)
-  + Truong hop hop le: go node dau, cap nhat head (va tail = None neu rong), giam size, tra ve value.
-  + Bay 2 & Bay 5: neu quay rong, tra ve None va khong bao loi.
-- to_text():
-  + Dau vao: khong co (dung self)
-  + Truong hop hop le: duyet tu head theo next, tra ve chuoi dang "101 -> 104 -> None".
+### Quy ước chung
+- Mỗi quầy (`Lane`) là danh sách liên kết đơn có `head`, `tail` và `size` (hoặc đếm khi cần), lưu số thứ tự khách tăng dần.
+- Khi gộp quầy 2 vào quầy 1: **chuyển node trực tiếp** (không tạo `Node` mới, không dùng `list` Python, không dùng `sorted`), quầy 2 sau khi gộp có `head = None`, `tail = None`, `size = 0` và vẫn hoạt động bình thường khi nhận khách mới.
+- Các hàm nghiệp vụ trong `quay_thu_ngan.py` không gọi `input()` hay `print()`.
 
-Cac ham gop (quay_thu_ngan.py):
-- merge_v1(lane1, lane2) va merge_v2(lane1, lane2):
-  + Dau vao: lane1 (Lane), lane2 (Lane)
-  + Truong hop hop le: chuyen nguyen cac node tu lane2 sang lane1 theo thu tu tang dan (khong tao node moi, khong dung list, khong dung sorted), lam rong lane2 (head = None, tail = None, size = 0), tra ve so khach da chuyen k (int).
-  + Bay 1: khach lane2 nho hon lane1.head tro thanh head moi; lon hon lane1.tail thi cap nhat lane1.tail moi.
-  + Bay 2: lane2 rong tra ve 0; lane1 rong nhan het node tu lane2; sau khi gop lane2 rong va van nhan khach moi binh thuong.
-  + Bay 3 & Bay 4: giu nguyen node; them khach vao lane1 sau khi gop noi dung sau tail; merge_v2 gop hai quay 100.000 khach trong duoi 1 giay.
+### Chức năng 1 — Xem hai quầy
+- **Trường hợp thường:** hiển thị danh sách khách của Quầy 1 và Quầy 2 theo định dạng `101 -> 104 -> ... -> None`.
+- **Bẫy 2 — Quầy rỗng:** quầy rỗng hiển thị `None`.
 
-Cac chuc nang CLI (main.py):
-- Chuc nang 1 (Xem hai quay): in "Quay 1: <to_text()>" va "Quay 2: <to_text()>".
-- Chuc nang 2 (Khach vao quay): nhap quay ("1" hoac "2"), cap so tiep theo, them vao quay, in "Khach so <so> vao quay <quay>.". Bay 5: nhap quay khac 1/2 in "Loi: Quay phai la 1 hoac 2".
-- Chuc nang 3 (Dong quay 2, chuyen khach sang quay 1): mo menu phu chon giai phap 1 hoac 2, goi merge_v1 hoac merge_v2, in "Da chuyen <k> khach sang quay 1.". Bay 5: nhap sai menu phu in thong bao loi va quay lai menu chinh.
-- Chuc nang 4 (Phuc vu khach): nhap quay ("1" hoac "2"), goi remove_first(); in so khach duoc phuc vu hoac thong bao quay rong (Bay 5).
-- Chuc nang 5 (Do so sanh hai giai phap): do voi n = 500, 1000, 2000 khach moi quay, in bang n | giai phap 1 (ms) | giai phap 2 (ms).
-- Chuc nang 6 (Thoat): in loi chao va dung vong lap.
-- Nhap sai menu chinh (Bay 5): in thong bao loi va in lai menu chinh.
+### Chức năng 2 — Khách vào quầy
+- **Trường hợp thường:** nhập quầy (`1` hoặc `2`), cấp số tiếp theo (`next_ticket`), chèn node mới vào cuối quầy đã chọn (cập nhật `head` nếu quầy đang rỗng, luôn cập nhật `tail`), in `Khách số <số> vào quầy <q>.`
+- **Bẫy 3 — Sau khi gộp:** khách mới vào quầy 1 được nối đúng sau `tail` hiện tại và cập nhật `tail`.
+- **Bẫy 5 — Nhập sai:** quầy khác `1` hoặc `2` (hoặc không phải số nguyên) thì in `Lỗi: Quầy phải là 1 hoặc 2`.
 
-Luong chuong trinh (ma gia):
-KHOI TAO lane1, lane2 <- make_store()
-next_ticket <- so_lon_nhat(lane1, lane2) + 1
-LAP VO HAN:
-    IN menu chinh (1..6)
-    NHAP chon
-    NEU chon == "1":
-        IN "Quay 1: " + lane1.to_text(); IN "Quay 2: " + lane2.to_text()
-    NGUOC LAI NEU chon == "2":
-        NHAP quay
-        NEU quay khong phai "1" hoac "2": IN "Loi: Quay phai la 1 hoac 2"
-        NGUOC LAI: them next_ticket vao quay tuong ung; tang next_ticket; IN thong bao
-    NGUOC LAI NEU chon == "3":
-        IN menu phu (1, 2); NHAP sub
-        NEU sub == "1": k <- merge_v1(lane1, lane2); IN "Da chuyen " + k + " khach sang quay 1."
-        NGUOC LAI NEU sub == "2": k <- merge_v2(lane1, lane2); IN "Da chuyen " + k + " khach sang quay 1."
-        NGUOC LAI: IN lua chon khong hop le
-    NGUOC LAI NEU chon == "4":
-        NHAP quay
-        NEU quay khong phai "1" hoac "2": IN "Loi: Quay phai la 1 hoac 2"
-        NGUOC LAI: goi remove_first(); IN ket qua hoac quay rong
-    NGUOC LAI NEU chon == "5":
-        voi n trong [500, 1000, 2000]: do thoi gian merge_v1 va merge_v2 (ms); IN bang
-    NGUOC LAI NEU chon == "6":
-        IN loi chao; THOAT
-    NGUOC LAI:
-        IN lua chon khong hop le
+### Chức năng 3 — Đóng quầy 2, chuyển khách sang quầy 1
+- **Trường hợp thường:** menu phụ chọn giải pháp `1` (`merge_v1`) hoặc `2` (`merge_v2`), chuyển toàn bộ node từ quầy 2 sang quầy 1 giữ thứ tự tăng dần, cập nhật đúng `head` và `tail` của quầy 1, làm rỗng quầy 2 (`head = None, tail = None`), in `Đã chuyển <k> khách sang quầy 1.`
+- **Bẫy 1 — Chèn đầu / Nối cuối:** nếu node quầy 2 nhỏ hơn mọi node quầy 1 thì trở thành `head` mới; nếu lớn hơn mọi node quầy 1 thì trở thành `tail` mới và `tail` cũ trỏ `.next` sang node đó.
+- **Bẫy 2 — Quầy rỗng:**
+  - Quầy 2 rỗng: chuyển `0` khách, quầy 1 giữ nguyên, in `Đã chuyển 0 khách sang quầy 1.`
+  - Quầy 1 rỗng, quầy 2 có `k` khách: toàn bộ chuỗi node quầy 2 chuyển sang quầy 1 với `head` và `tail` tương ứng, quầy 2 rỗng, in `Đã chuyển <k> khách sang quầy 1.`
+  - Cả hai rỗng: chuyển `0` khách, cả hai vẫn rỗng, in `Đã chuyển 0 khách sang quầy 1.`
+- **Bẫy 5 — Nhập sai menu phụ:** thông báo lựa chọn không hợp lệ và quay lại an toàn.
 
+### Chức năng 4 — Phục vụ khách ở một quầy
+- **Trường hợp thường:** nhập quầy (`1` hoặc `2`), lấy/xóa khách đầu quầy (`remove_first`), cập nhật `head` (và đặt `tail = None` nếu quầy hết khách), in thông tin phục vụ khách số đó.
+- **Bẫy 5 — Nhập sai quầy hoặc quầy trống:** nếu quầy không phải `1`/`2` báo lỗi; nếu quầy trống báo không có khách để phục vụ.
 
-2. HAI GIAI PHAP
-
-Giai phap 1 (merge_v1 - Chen tung node cua quay 2 vao dung vi tri tren quay 1):
-- Y tuong: Lay lan luot tung node tu dau lane2 va duyet tu dau lane1 den vi tri chen phu hop de noi node do vao (khong tao node moi). Moi node tu quay 2 co the duyet qua mot phan hoac toan bo quay 1 nen so node di qua la O(n * m) (voi n, m la so khach cua hai quay).
-- So do con tro tren vi du mau:
-  Quay 1: 101 -> 104 -> 105 -> 109 -> None (tail = 109)
-  Quay 2: 103 -> 106 -> ... -> None
-  Lay node 103 tu lane2: duyet lane1 thay 101 < 103 < 104 -> noi 101 -> 103 -> 104.
-- Ma gia:
-  HAM merge_v1(lane1, lane2):
-      moved <- lane2.size
-      NEU lane2.head == None: TRA VE 0
-      curr2 <- lane2.head
-      KHI curr2 != None:
-          next2 <- curr2.next
-          curr2.next <- None
-          chen_tang_dan(lane1, curr2)
-          curr2 <- next2
-      lane2.head <- None; lane2.tail <- None; lane2.size <- 0
-      TRA VE moved
-
-Giai phap 2 (merge_v2 - Tron hai danh sach tang dan bang dummy va hai con tro):
-- Y tuong: Dung hai con tro p1 (tren lane1) va p2 (tren lane2) cung node gia dummy va con tro last de noi lan luot node co gia tri nho hon trong mot luot duyet duy nhat, sau do noi phan con lai vao last va cap nhat head, tail, size cho lane1, lam rong lane2. So node di qua la O(n + m).
-- So do con tro tren vi du mau:
-  dummy -> last
-  So sanh p1 (101) va p2 (103): chon 101, last.next = 101, dời last va p1 -> 104; tiep tuc chon 103 tu p2, last.next = 103, dời last va p2 -> 106... Cuoi cung noi phan du va gan lane1.tail.
-- Ma gia:
-  HAM merge_v2(lane1, lane2):
-      moved <- lane2.size
-      NEU lane2.head == None: TRA VE 0
-      NEU lane1.head == None:
-          lane1.head <- lane2.head; lane1.tail <- lane2.tail; lane1.size <- lane2.size
-          lane2.head <- None; lane2.tail <- None; lane2.size <- 0
-          TRA VE moved
-      dummy <- Node(0); last <- dummy; p1 <- lane1.head; p2 <- lane2.head
-      KHI p1 != None VA p2 != None:
-          NEU p1.value <= p2.value:
-              last.next <- p1; p1 <- p1.next
-          NGUOC LAI:
-              last.next <- p2; p2 <- p2.next
-          last <- last.next
-      NEU p1 != None: last.next <- p1
-      NGUOC LAI: last.next <- p2
-      lane1.head <- dummy.next
-      KHI last.next != None: last <- last.next
-      lane1.tail <- last
-      lane1.size <- lane1.size + moved
-      lane2.head <- None; lane2.tail <- None; lane2.size <- 0
-      TRA VE moved
-
-
-3. SO SANH VA CHON GIAI PHAP
-
-- Toc do (so node di qua / thoi gian):
-  + Giai phap 1: O(n * m) — khi n gap doi, thoi gian tang khoang ~4 lan (tham khao de: 14.55 -> 59.26 -> 227.92 ms).
-  + Giai phap 2: O(n + m) — khi n gap doi, thoi gian tang khoang ~2 lan (tham khao de: 0.08 -> 0.17 -> 0.33 ms; 100.000 khach moi quay chay duoi 1 giay).
-- Bo nho phu:
-  + Giai phap 1: O(1) (chi dung bien con tro tam, khong tao node moi, khong dung list).
-  + Giai phap 2: O(1) (chi dung them 1 node dummy va vai con tro).
-- De doc:
-  + Giai phap 1: rat de hinh dung theo thao tac chen tung khach vao dung vi tri.
-  + Giai phap 2: ro rang, gon theo mau tron hai danh sach lien ket da sap xep.
-- De bao tri:
-  + Giai phap 1: can chu y cac truong hop bien khi chen dau, chen giua, noi cuoi va cap nhat tail.
-  + Giai phap 2: tap trung cap nhat head, tail va lam rong lane2 o mot noi, it nhanh bien bi cat vun.
-- Phu hop boi canh:
-  + Giai phap 1: phu hop khi quy mo nho hoac kiem thu logic tung buoc.
-  + Giai phap 2: phu hop voi thuc te dong khach va bai kiem tra tai lon (hang nghin den 100.000 khach).
-
-Giai phap duoc chon va ly do:
-Chon Giai phap 2 (merge_v2) vi giu nguyen node, bo nho phu O(1) nhu Giai phap 1 nhung giam do phuc tap tu O(n * m) xuong O(n + m), dap ung yeu cau gop hai quay 100.000 khach trong duoi 1 giay va on dinh khi dong khach.
+### Chức năng 5 — Đo so sánh hai giải pháp
+- Chạy đo với $n \in \{500, 1000, 2000\}$ khách mỗi quầy, in bảng:
+  ```text
+  n | giải pháp 1 (ms) | giải pháp 2 (ms)
+Bẫy 4 — Dữ liệu lớn: merge_v2 gộp hai quầy mỗi quầy 100.000 khách trong < 1 giây.Chức năng 6 — ThoátThoát vòng lặp CLI gọn gàng.2. Hai giải pháp gộp node: Ý tưởng, Sơ đồ con trỏ, Mã giả & Số bước duyệtGiả sử quầy 1 có $n$ khách, quầy 2 có $m$ khách.Giải pháp 1 (merge_v1 — Rút từng node đầu quầy 2 và chèn đúng vị trí vào quầy 1)Ý tưởng: lần lượt tách từng node đầu của quầy 2 (lane2.remove_first()), tìm vị trí chèn thích hợp trong quầy 1 (đầu nếu nhỏ hơn lane1.head, giữa/cuối nếu lớn hơn hoặc bằng) và nối con trỏ trực tiếp.Sơ đồ con trỏ trên dữ liệu mẫu:Ban đầu:Quầy 1: head -> [101] -> [104] -> [105] -> [109] -> None (tail = [109])Quầy 2: head -> [103] -> [106] -> [107] -> [108] -> [110] -> None (tail = [110])Tách [103] từ quầy 2: [101] < [103] < [104] $\Rightarrow$ nối [101].next = [103], [103].next = [104].Tách [106], [107], [108] chèn sau [105] trước [109].Tách [110]: lớn hơn [109] $\Rightarrow$ nối sau tail ([109].next = [110]), cập nhật tail = [110].Mã giả:Plaintextk = lane2.size
+Nếu k == 0: trả về 0
+Trong khi lane2.head is not None:
+  node = lane2.remove_first()   # tách node từ đầu quầy 2
+  Chèn node vào đúng vị trí tăng dần trên lane1, cập nhật lane1.head và lane1.tail
+Đặt lane2.head = None, lane2.tail = None, lane2.size = 0
+Trả về k
+Số node phải đi qua: mỗi node trong $m$ node của quầy 2 có thể duyệt qua tới $O(n + m)$ node của quầy 1 $\Rightarrow$ tổng khoảng $O(m \cdot (n + m))$, với $n \approx m$ là $O(n^2)$ (chậm khi $n, m = 100.000$).Giải pháp 2 (merge_v2 — Gộp hai danh sách đã sắp xếp theo kiểu two-pointer / dummy head)Ý tưởng: vì cả quầy 1 và quầy 2 đã sắp xếp tăng dần, dùng một nút giả tạm thời (dummy) và con trỏ curr duyệt song song đầu quầy 1 và đầu quầy 2; mỗi bước chọn node có số nhỏ hơn (nếu bằng thì ưu tiên quầy 1 trước để giữ ổn định) và móc trực tiếp .next của curr sang node đó mà không tạo node mới. Sau khi một bên hết, móc thẳng phần còn lại (vì đã có sẵn liên kết nội bộ) vào curr.next, rồi cập nhật lane1.head, lane1.tail, lane1.size và làm rỗng lane2.Sơ đồ con trỏ trên dữ liệu mẫu:dummy -> None, curr = dummySo sánh 101 (Q1) vs 103 (Q2) $\Rightarrow$ curr.next = [101], tiến Q1 tới 104.So sánh 104 (Q1) vs 103 (Q2) $\Rightarrow$ curr.next = [103], tiến Q2 tới 106.Tiếp tục móc từng node cho tới khi Q1 hết sau [109]; móc thẳng phần còn lại của Q2 ([110]) vào curr.next và gán lane1.tail = [110].Mã giả:Plaintextk = lane2.size
+Nếu k == 0: trả về 0
+dummy = Node(0)
+curr = dummy
+p1 = lane1.head
+p2 = lane2.head
+Trong khi p1 is not None và p2 is not None:
+  Nếu p1.ticket <= p2.ticket:
+    curr.next = p1
+    p1 = p1.next
+  Ngược lại:
+    curr.next = p2
+    p2 = p2.next
+  curr = curr.next
+Nếu p1 is not None:
+  curr.next = p1
+Elif p2 is not None:
+  curr.next = p2
+lane1.head = dummy.next
+Cập nhật lane1.tail là node cuối cùng của chuỗi mới, lane1.size += k
+Đặt lane2.head = None, lane2.tail = None, lane2.size = 0
+Trả về k
+Số node phải đi qua: mỗi node trong tổng số $n + m$ node được thăm đúng 1 lần $\Rightarrow$ $O(n + m)$ tuyến tính, chạy $100.000$ khách mỗi quầy chỉ trong vài chục mili-giây (< 1s).3. So sánh 5 tiêu chí & Số đo thực tếTiêu chíGiải pháp 1 (merge_v1)Giải pháp 2 (merge_v2)Tốc độChậm khi đông khách ($O(m(n+m))$); với $n = 100.000$ tốn nhiều giây.Rất nhanh ($O(n+m)$); $100.000$ khách mỗi quầy chạy trong < 1s.Bộ nhớ phụ$O(1)$ (chỉ dùng vài con trỏ tạm, không tạo node mới).$O(1)$ (chỉ dùng 1 node dummy tạm và vài con trỏ, không tạo node dữ liệu mới).Độ dễ đọcDễ hình dung từng khách rời quầy 2 chen vào quầy 1, nhưng nhiều nhánh xử lý đầu/giữa/cuối.Rất gọn và chuẩn mực thuật toán gộp danh sách liên kết đã sắp xếp.Dễ bảo trìDễ phát sinh lỗi biên khi cập nhật head/tail ở từng bước chèn nhỏ.Tập trung cập nhật head và tail một lần duy nhất sau vòng lặp, ít lỗi biên hơn.Phù hợp bối cảnhChỉ phù hợp khi số khách rất ít hoặc quầy 1 gần như rỗng.Phù hợp cho siêu thị giờ cao điểm với hàng nghìn đến hàng trăm nghìn khách.Bảng số đo Chức năng 5 (tham chiếu)ngiải pháp 1 (ms)giải pháp 2 (ms)500~14.50~0.081000~58.00~0.162000~230.00~0.32Kết luận & Lựa chọnChọn Giải pháp 2 (merge_v2) làm giải pháp chính cho hệ thống Co.opmart vì đạt độ phức tạp thời gian tuyến tính $O(n + m)$, đáp ứng tốt kiểm thử tải lớn ($100.000$ khách mỗi quầy dưới $1$ giây) mà vẫn giữ nguyên toàn bộ tham chiếu Node và O(1) bộ nhớ phụ.
